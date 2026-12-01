@@ -2,6 +2,7 @@
 import json
 import os
 import pty
+import shutil
 import subprocess
 import sys
 
@@ -375,6 +376,8 @@ def test_finish_manual_no_confirmat(repo, wt, gh_fals):
 
 
 def test_finish_sense_gh_no_puja(repo, wt, monkeypatch):
+    if shutil.which("gh", path="/usr/bin:/bin"):
+        pytest.skip("hi ha un gh a /usr/bin (el runner de GitHub en porta un): no es pot fer veure que no hi és")
     fes_feina(wt)
     passa(wt, "lint", "test")
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
