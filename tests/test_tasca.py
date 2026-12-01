@@ -1,6 +1,7 @@
 """v0.1.4: `nucli tasca N` comença l'issue #N en una sessió (branca issue/N-… des de la base i «estat: en-curs»)."""
 import json
 import os
+import shutil
 import sys
 
 import pytest
@@ -148,6 +149,8 @@ def test_numero_no_valid(repo, gh_fals, arg):
 
 
 def test_sense_gh(repo, monkeypatch):
+    if shutil.which("gh", path="/usr/bin:/bin"):
+        pytest.skip("hi ha un gh a /usr/bin (el runner de GitHub en porta un): no es pot fer veure que no hi és")
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     r = nucli("tasca", "12", cwd=repo)
     assert r.returncode == 1 and "no trobo «gh»" in r.stderr
