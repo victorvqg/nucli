@@ -1,0 +1,35 @@
+# Les proves del nucli a cada PR i a cada push a main (#18). És el criteri de fet de docs/NUCLI.md §8: pytest amb un
+# Python recent, i compileall i `nucli --help` amb el Python 3.9, que és el /usr/bin/python3 de macOS on corre el nucli.
+# El job `proves` és el check obligatori del ruleset `protegeix-main`: si li canvies el nom, canvia'l també allà.
+name: proves
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: proves-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proves:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20   # la suite tarda uns 5 minuts; sense límit, un job encallat gasta fins a 6 h
+    steps:
+      # Les accions, fixades pel mateix SHA que al pilot i al marcador.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with: { python-version: "3.9" }
+      - name: compileall i --help amb el Python 3.9
+        run: |
+          python --version
+          python -m compileall -q nucli bin tests
+          python bin/nucli --help > /dev/null
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with: { python-version: "3.14" }
+      - name: pytest amb un Python recent
+        run: |
+          python --version
+          python -m pip install --disable-pip-version-check pytest==9.1.1   # la del .venv
+          python -m pytest
