@@ -113,6 +113,7 @@ githooks/              pre-push, commit-msg (els activa core.hooksPath)
 skills/tanca-sessio/   SKILL.md
 plantilles/            CLAUDE.md, AGENTS.md, ESTAT.md, DECISIONS.md, TRAMPES.md, CONVENCIONS.md, ARQUITECTURA.md, nucli.json
 tests/                 pytest (repos git temporals a tmp_path; gh i claude simulats al PATH)
+.github/workflows/     proves.yml: la CI del repo, a cada PR i a cada push a main
 install.sh             --dry-run; enllaços + fusió de hooks amb còpia de seguretat
 README.md              resum: què és, el flux, la instal·lació, com començar una webapp i les ordres
 docs/NUCLI.md          aquest document
@@ -123,6 +124,7 @@ docs/exemples/         marcador.nucli.json (el nucli.json proposat per al marcad
 - `bin/nucli` fa servir `#!/usr/bin/env python3` i és compatible amb **Python 3.9** (el `/usr/bin/python3` de macOS), sense dependre del `.venv`.
 - El `.venv` del repo només serveix per a pytest: `python3 -m venv .venv && .venv/bin/pip install pytest`.
 - Cada fase passa els tests amb el Python de Homebrew i fa un `compileall` + `nucli --help` amb el 3.9.
+- Des de la #18, la CI (`.github/workflows/proves.yml`) fa el mateix a cada PR i a cada push a `main`. El seu job `proves` és el check obligatori de `main`.
 
 ## 5. Especificació de la v0.1
 
