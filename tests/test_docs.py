@@ -3,13 +3,16 @@
 - El diagrama del README és una còpia del de docs/FLUX.md.
 - docs/flux.html repeteix les barreres i els límits del dia de docs/FLUX.md (#19): si se'n corregeix un i l'altre no,
   falla.
+- Tots dos diuen que són els del pilot i que cada repo documenta els seus, sense el detall de cap altre repo (#22):
+  aquest repo és públic.
 """
 import html
 import re
 
 from conftest import ARREL_NUCLI
 
-NOMES_AL_PILOT = "Només al pilot."
+# Els altres repos que fan servir el flux: el que hi val es documenta allà, no en aquest repo públic (#22).
+ALTRES_REPOS = ("marcador",)
 
 
 def llegeix(cami):
@@ -65,12 +68,6 @@ def limits_html():
     return {text_pla(que): int(valor) for que, valor in files}
 
 
-def limits_marcador(text):
-    m = re.search(r"Al marcador, els tres límits del dia són (\d+), (\d+) i (\d+)", text)
-    assert m, "ha de dir els tres límits del dia del marcador"
-    return tuple(int(x) for x in m.groups())
-
-
 def test_flux_i_flux_html_tenen_les_mateixes_vuit_barreres():
     md, web = barreres_md(), barreres_html()
     assert sorted(md) == list(range(1, 9)), "docs/FLUX.md ha de tenir les barreres 1 a 8"
@@ -78,15 +75,26 @@ def test_flux_i_flux_html_tenen_les_mateixes_vuit_barreres():
     assert "Vuit barreres" in llegeix("docs/FLUX.md") and "Vuit barreres" in llegeix("docs/flux.html")
 
 
-def test_flux_i_flux_html_marquen_les_mateixes_barreres_com_a_nomes_del_pilot():
-    md = {n for n, text in barreres_md().items() if NOMES_AL_PILOT in text}
-    web = {n for n, text in barreres_html().items() if NOMES_AL_PILOT in text}
-    assert md, "docs/FLUX.md ha de dir quines barreres valen només al pilot"
-    assert web == md, f"barreres «només al pilot»: FLUX.md {sorted(md)}, flux.html {sorted(web)}"
-
-
 def test_flux_i_flux_html_donen_els_mateixos_limits_del_dia():
     md, web = limits_md(), limits_html()
     assert len(md) == 4, f"docs/FLUX.md ha de tenir els quatre límits a la taula, i en té {len(md)}"
     assert web == md, f"els límits del pilot no coincideixen: FLUX.md {md}, flux.html {web}"
-    assert limits_marcador(seccio_md("Els límits del dia")) == limits_marcador(text_pla(seccio_html("t-lim")))
+
+
+def test_les_barreres_i_els_limits_diuen_que_son_els_del_pilot_i_que_cada_repo_documenta_els_seus():
+    seccions = {
+        "FLUX.md, barreres": seccio_md("Les barreres de l'agent"),
+        "FLUX.md, límits": seccio_md("Els límits del dia"),
+        "flux.html, barreres": text_pla(seccio_html("t-barr")),
+        "flux.html, límits": text_pla(seccio_html("t-lim")),
+    }
+    for on, text in seccions.items():
+        assert "pilot" in text, f"{on}: ha de dir que són els del pilot"
+        assert "documenta" in text and "propi repo" in text, f"{on}: ha de dir que cada repo documenta els seus"
+
+
+def test_flux_i_flux_html_no_detallen_cap_altre_repo():
+    for cami in ("docs/FLUX.md", "docs/flux.html"):
+        text = llegeix(cami).lower()
+        for repo in ALTRES_REPOS:
+            assert repo not in text, f"{cami} parla del {repo}: el que hi val es documenta al seu repo, no aquí"
