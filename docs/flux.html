@@ -436,15 +436,16 @@ footer{margin-top:28px;font-size:13px;color:var(--muted)}
       <section class="panel" aria-labelledby="t-barr">
         <h2 id="t-barr">Les barreres de l'agent</h2>
         <ul class="layers">
-          <li><span>1</span><span>Només pot editar els fitxers de la llista: <code>src/</code>, el contingut, els SVG i les propostes.</span></li>
+          <li><span>1</span><span>Només pot editar els fitxers de la llista: <code>src/</code>, el contingut, els SVG i les propostes. <em>Només al pilot.</em></span></li>
           <li><span>2</span><span>Mai els blindats: workflows, configuració, el peu i l'avís de risc.</span></li>
-          <li><span>3</span><span>Mode <code>dontAsk</code>: el que no està permès, està prohibit.</span></li>
+          <li><span>3</span><span>Mode <code>dontAsk</code>: el que no està permès, està prohibit. <em>Només al pilot.</em></span></li>
           <li><span>4</span><span>Sense terminal, sense MCP i sense hooks.</span></li>
           <li><span>5</span><span>La guarda revisa el diff abans de pujar-lo.</span></li>
           <li><span>6</span><span>Cap clau surt del job del model, ni cap memòria cau.</span></li>
           <li><span>7</span><span>L'app no té permís de workflows ni pot escriure a <code>main</code>.</span></li>
-          <li><span>8</span><span>Els canaris ho proven de debò, a GitHub.</span></li>
+          <li><span>8</span><span>Els canaris ho proven de debò, a GitHub. <em>Només al pilot.</em></span></li>
         </ul>
+        <p class="note">Són les del repo pilot. Al marcador encara en falten tres: en lloc de la 1 hi ha una llista de zones prohibides, els jobs del model van en el mode per defecte i no té canaris.</p>
       </section>
 
       <section class="panel" aria-labelledby="t-lim">
@@ -455,7 +456,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted)}
           <tr><td>Revisions</td><td>4</td></tr>
           <tr><td>Voltes d'ajust per PR</td><td>2</td></tr>
         </table>
-        <p class="note">Cada límit a 0 apaga aquell agent. Els dos repos comparteixen la mateixa subscripció.</p>
+        <p class="note">Són els del pilot. Al marcador, els tres límits del dia són 10, 4 i 8. Cada límit a 0 apaga aquell agent. Els dos repos comparteixen la mateixa subscripció, però cada un compta només les seves execucions.</p>
       </section>
     </aside>
   </div>
@@ -593,7 +594,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted)}
     <h2 id="t-par">Un o diversos agents alhora</h2>
     <p class="intro">Cada agent és una execució de GitHub Actions, i GitHub en pot fer anar diverses al mateix temps. Depèn d'on treballin.</p>
     <div class="par">
-      <div><span class="chip ok">sí</span><h3>En tasques diferents</h3><p>L'agent del pla pot escriure el pla de la #50 mentre l'agent que implementa treballa a la #49. Totes gasten de la mateixa subscripció, i per això els límits del dia compten el total.</p></div>
+      <div><span class="chip ok">sí</span><h3>En tasques diferents</h3><p>L'agent del pla pot escriure el pla de la #50 mentre l'agent que implementa treballa a la #49. Totes gasten de la mateixa subscripció, i per això els límits del dia compten el total del repo.</p></div>
       <div class="one"><span class="chip wip">d'un en un</span><h3>En una mateixa tasca o un mateix PR</h3><p>Un <code>@claude</code> cada vegada: espera la resposta i els checks en verd abans del següent. Si dos ajustos toquessin la mateixa branca alhora, es trepitjarien.</p></div>
       <div class="no"><span class="chip todo">no</span><h3>Dins d'un sol agent</h3><p>Claude Code pot crear subagents que treballin en paral·lel, però les barreres només li deixen llegir, buscar i editar. Un agent tancat és més fàcil de vigilar.</p></div>
     </div>

@@ -68,16 +68,24 @@ Per a les tasques amb zona delicada i per a les peces del mateix flux. Les fas t
 
 ## Les barreres de l'agent
 
-1. **Només pot editar els fitxers de la llista** (`escrivibles` a `agents.json`).
+Són les del repo pilot, la web de Novak Code.
+
+1. **Només pot editar els fitxers de la llista** (`escrivibles` a `agents.json`). *Només al pilot.*
 2. **Mai els blindats:** workflows, configuració i els textos legals, com l'avís de risc.
-3. **Mode `dontAsk`:** el que no està permès, està prohibit.
+3. **Mode `dontAsk`:** el que no està permès, està prohibit. *Només al pilot.*
 4. **Sense terminal, sense MCP i sense hooks.**
 5. **La guarda** revisa el diff abans de pujar-lo.
 6. **Cap clau** surt del job del model, i cap workflow fa servir la memòria cau.
 7. **L'app de l'agent** no té permís de workflows ni pot escriure a `main`.
-8. **Els canaris** ho proven de debò, a GitHub: intenten fer el que està prohibit i comproven que no ho aconsegueixen.
+8. **Els canaris** ho proven de debò, a GitHub: intenten fer el que està prohibit i comproven que no ho aconsegueixen. *Només al pilot.*
+
+**Al marcador encara en falten tres.** En lloc de la 1, hi ha una llista de zones prohibides, i la resta és escrivible. Els jobs del model hi van en el mode per defecte, no en `dontAsk`. I no té canaris. Portar-les-hi és feina del repo del marcador.
+
+**No hi ha CODEOWNERS, i és una decisió.** Amb una sola persona i 0 aprovacions, una revisió obligatòria dels propietaris no es podria complir: GitHub no deixa que l'autor aprovi el seu PR. Els fitxers delicats (workflows, configuració i textos legals) els protegeixen els blindats (al marcador, les zones prohibides), la guarda, la zona que el revisor no llegeix, l'app sense permís de workflows, el ruleset `nomes-admin-a-main` i que només fusiones tu. Quan hi entri una segona persona o un client, cal tornar-hi.
 
 ## Els límits del dia
+
+Cada repo posa els seus límits, amb variables pròpies. Aquests són els del pilot:
 
 | Què | Variable | Valor |
 |---|---|---|
@@ -86,13 +94,15 @@ Per a les tasques amb zona delicada i per a les peces del mateix flux. Les fas t
 | Revisions | `AGENTS_REVISIONS_DIA` | 4 |
 | Voltes d'ajust per PR | `voltes_pr` a `agents.json` | 2 |
 
-Cada límit a 0 apaga aquell agent. Tots els repos comparteixen la mateixa subscripció.
+Al marcador, els tres límits del dia són 10, 4 i 8.
+
+Cada límit a 0 apaga aquell agent. Tots els repos comparteixen la mateixa subscripció, però cada repo compta només les seves execucions. Entre el pilot i el marcador, la subscripció pot gastar fins a 14 plans, 6 implementacions i 12 revisions al dia.
 
 ## Un o diversos agents alhora
 
 Cada agent és una execució de GitHub Actions, i GitHub en pot fer anar diverses al mateix temps. Depèn d'on treballin:
 
-- **En tasques diferents, sí.** L'agent del pla pot escriure el pla d'una tasca mentre l'agent que implementa en fa una altra. Totes gasten de la mateixa subscripció, i per això els límits del dia compten el total.
+- **En tasques diferents, sí.** L'agent del pla pot escriure el pla d'una tasca mentre l'agent que implementa en fa una altra. Totes gasten de la mateixa subscripció, i per això els límits del dia compten el total del repo.
 - **En una mateixa tasca o un mateix PR, d'un en un.** Un `@claude` cada vegada: espera la resposta i els checks en verd abans del següent.
 - **Dins d'un sol agent, no.** Claude Code pot crear subagents que treballin en paral·lel, però les barreres només li deixen llegir, buscar i editar.
 

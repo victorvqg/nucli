@@ -541,7 +541,7 @@ Després de la F8:
 
 Resum de les decisions: **P1 = A**, **P2** segons la recomanació, **P3 = sí** (`web/**` → `lint + smoke + visual`), **P4** confirmar-los a `finish`, **P5** només `worktree-*`, **P6 = sí**, **P7** mantenir `revisio-config`, **P8** segons la recomanació. Cap d'aquestes decisions no afluixa la mp45.
 
-- **P1 · `CLAUDE.md` del marcador (183 línies).**
+- **P1 · `CLAUDE.md` del marcador (183 línies el dia de la decisió, a la n478; l'01-12-2026 en té 208, amb el bloc «Nucli»).**
   - (A) Afegir-hi un bloc «Nucli» d'unes 10 línies que apunti a `nucli.json`, als docs i al cicle, i deixar la resta com està.
   - (B) Aprimar-lo a menys de 40 línies traient seccions a `docs/`.
   
