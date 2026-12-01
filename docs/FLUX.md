@@ -68,24 +68,22 @@ Per a les tasques amb zona delicada i per a les peces del mateix flux. Les fas t
 
 ## Les barreres de l'agent
 
-Són les del repo pilot, la web de Novak Code.
+Són les del repo pilot, la web de Novak Code. Cada repo que fa servir el flux documenta les seves al seu propi repo.
 
-1. **Només pot editar els fitxers de la llista** (`escrivibles` a `agents.json`). *Només al pilot.*
+1. **Només pot editar els fitxers de la llista** (`escrivibles` a `agents.json`).
 2. **Mai els blindats:** workflows, configuració i els textos legals, com l'avís de risc.
-3. **Mode `dontAsk`:** el que no està permès, està prohibit. *Només al pilot.*
+3. **Mode `dontAsk`:** el que no està permès, està prohibit.
 4. **Sense terminal, sense MCP i sense hooks.**
 5. **La guarda** revisa el diff abans de pujar-lo.
 6. **Cap clau** surt del job del model, i cap workflow fa servir la memòria cau.
 7. **L'app de l'agent** no té permís de workflows ni pot escriure a `main`.
-8. **Els canaris** ho proven de debò, a GitHub: intenten fer el que està prohibit i comproven que no ho aconsegueixen. *Només al pilot.*
+8. **Els canaris** ho proven de debò, a GitHub: intenten fer el que està prohibit i comproven que no ho aconsegueixen.
 
-**Al marcador encara en falten tres.** En lloc de la 1, hi ha una llista de zones prohibides, i la resta és escrivible. Els jobs del model hi van en el mode per defecte, no en `dontAsk`. I no té canaris. Portar-les-hi és feina del repo del marcador.
-
-**No hi ha CODEOWNERS, i és una decisió.** Amb una sola persona i 0 aprovacions, una revisió obligatòria dels propietaris no es podria complir: GitHub no deixa que l'autor aprovi el seu PR. Els fitxers delicats (workflows, configuració i textos legals) els protegeixen els blindats (al marcador, les zones prohibides), la guarda, la zona que el revisor no llegeix, l'app sense permís de workflows, el ruleset `nomes-admin-a-main` i que només fusiones tu. Quan hi entri una segona persona o un client, cal tornar-hi.
+**No hi ha CODEOWNERS, i és una decisió.** Amb una sola persona i 0 aprovacions, una revisió obligatòria dels propietaris no es podria complir: GitHub no deixa que l'autor aprovi el seu PR. Els fitxers delicats (workflows, configuració i textos legals) els protegeixen els blindats, la guarda, la zona que el revisor no llegeix, l'app sense permís de workflows, el ruleset `nomes-admin-a-main` i que només fusiones tu. Quan hi entri una segona persona o un client, cal tornar-hi.
 
 ## Els límits del dia
 
-Cada repo posa els seus límits, amb variables pròpies. Aquests són els del pilot:
+Cada repo posa els seus límits, amb variables pròpies, i els documenta al seu propi repo. Aquests són els del pilot:
 
 | Què | Variable | Valor |
 |---|---|---|
@@ -94,9 +92,7 @@ Cada repo posa els seus límits, amb variables pròpies. Aquests són els del pi
 | Revisions | `AGENTS_REVISIONS_DIA` | 4 |
 | Voltes d'ajust per PR | `voltes_pr` a `agents.json` | 2 |
 
-Al marcador, els tres límits del dia són 10, 4 i 8.
-
-Cada límit a 0 apaga aquell agent. Tots els repos comparteixen la mateixa subscripció, però cada repo compta només les seves execucions. Entre el pilot i el marcador, la subscripció pot gastar fins a 14 plans, 6 implementacions i 12 revisions al dia.
+Cada límit a 0 apaga aquell agent. Tots els repos comparteixen la mateixa subscripció, però cada repo compta només les seves execucions: el que la subscripció pot gastar en un dia és la suma dels límits de tots els repos.
 
 ## Un o diversos agents alhora
 
