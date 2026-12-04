@@ -158,6 +158,36 @@ def classifica(cfg: dict, fitxers: list) -> tuple:
     return resultat, ordenats
 
 
+AVIS_SPECS = "si la branca canvia el comportament, actualitza la spec"
+
+
+def specs_sense_tocar(cfg: dict, camins: list) -> list:
+    """v0.1.7: [(spec, [camins])] de les entrades de `specs` amb codi a la branca i la spec sense tocar.
+
+    Per a cada entrada, en l'ordre de nucli.json, els camins de la branca que coincideixen amb els seus patrons,
+    si la branca no toca la spec. Només és un avís: no demana cap check ni canvia el segell.
+    """
+    tocats = set(camins)
+    out = []
+    for s in cfg.get("specs") or []:
+        spec = s["spec"].strip("/")
+        if spec in tocats:
+            continue
+        codi = sorted({c for c in camins if c != spec and algun(s["patrons"], c)}, key=lambda c: (c.casefold(), c))
+        if codi:
+            out.append((spec, codi))
+    return out
+
+
+def linies_specs(sense: list, max_camins: int = 3) -> list:
+    """Les línies de l'avís per al terminal: la spec i fins a `max_camins` camins de codi."""
+    out = []
+    for spec, codi in sense:
+        mes = f" i {len(codi) - max_camins} més" if len(codi) > max_camins else ""
+        out.append(f"  ⚠ {spec} · {', '.join(codi[:max_camins])}{mes}")
+    return out
+
+
 def calcula_pla(repo: Repo, tolera: bool = False) -> Pla:
     """El pla del diff contra la base. Amb `tolera` (ship, dins del sandbox), l'arbre de treball dels fitxers no
     llegibles no compta: no surten com a esborrats, sinó a `no_llegibles`."""
@@ -444,6 +474,8 @@ def pla_json(repo: Repo, cfg: dict, pla: "Pla") -> dict:
         "fitxers": [{"estat": f.estat, "cami": f.cami, "regles": f.regles, "checks": f.checks, "config": f.config,
                      "no_llegible": f.no_llegible} for f in pla.fitxers],
         "no_llegibles": pla.fora_del_pla(),
+        "specs_sense_tocar": [{"spec": s, "fitxers": codi}
+                              for s, codi in specs_sense_tocar(cfg, [f.cami for f in pla.fitxers])],
     }
 
 
@@ -471,6 +503,10 @@ def ordre_plan(repo: Repo, en_json: bool = False) -> int:
     if not pla.fitxers:
         print("Cap canvi respecte de la base: cap check requerit.")
         return 0
+    sense = specs_sense_tocar(cfg, [f.cami for f in pla.fitxers])
+    if sense:
+        print(f"Specs sense tocar ({AVIS_SPECS}):")
+        print("\n".join(linies_specs(sense)))
     if not pla.requerits:
         print("Checks requerits: cap.")
         return 0

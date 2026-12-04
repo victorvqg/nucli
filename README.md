@@ -130,6 +130,7 @@ De zero fins als agents. Cada pas diu on es fa: al **Terminal**, a **Claude Code
    - `checks` i `per_defecte` surten buits: s'omplen amb les ordres de lint, proves i build quan existeixin.
    - `regles` diu quins fitxers demanen quins checks.
    - A `risc` hi van les parts del codi que fan una fusió difícil de desfer (migracions, cobrament, dades…), perquè el PR ho avisi.
+   - A `specs` hi va el codi de cada mòdul i la seva spec, si el repo en té: si una branca toca el codi i no la spec, `ship plan`, `finish` i el PR ho avisen.
    - `tasques` ha de ser `{"font": "github-issues", "branca": "issue/"}`, perquè les tasques siguin issues de GitHub.
 
 5. **Protegeix `main` i crea les etiquetes** · navegador o Terminal.

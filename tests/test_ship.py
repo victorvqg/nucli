@@ -540,7 +540,7 @@ def test_plan_json(repo, wt):
     commit(wt, "feat(web): canvi")
     escriu(wt, "app.py", "x = 3\n")  # també els canvis sense commit, com el text
     p = pla_json(wt)
-    assert p["nucli"] == "0.1.6" and p["branca"] == "worktree-feina" and p["base"] == "origin/main"
+    assert p["nucli"] == "0.1.7" and p["branca"] == "worktree-feina" and p["base"] == "origin/main"
     assert p["merge_base"] == git(wt, "merge-base", "origin/main", "HEAD")
     assert p["requerits"] == ["lint", "test", "visual"]
     assert p["automatics"] == [{"check": "lint", "ordre": "echo lint-ok", "fora_sandbox": False},
@@ -581,7 +581,7 @@ def test_rebut_markdown_de_la_ci(wt):
     head = git(wt, "rev-parse", "HEAD")
     assert r.stdout.startswith(f"## Rebut del nucli\n\nChecks executats per la CI contra HEAD `{head[:12]}`:\n")
     assert "| lint | 0 |" in r.stdout and "| test | 0 |" in r.stdout
-    assert r.stdout.rstrip().splitlines()[-1] == f"HEAD `{head}` · nucli 0.1.6"
+    assert r.stdout.rstrip().splitlines()[-1] == f"HEAD `{head}` · nucli 0.1.7"
     assert "nucli finish" not in r.stdout and "pendents" not in r.stdout
 
 
