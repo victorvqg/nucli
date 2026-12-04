@@ -128,6 +128,18 @@ def valida(d) -> list:
             e.append(f"la regla de risc {i} ha de tenir «motiu»: un text d'una línia, de {MAX_MOTIU} caràcters "
                      "com a màxim")
 
+    specs = d.get("specs", [])  # v0.1.7: el codi de cada mòdul i la seva spec, per a l'avís de «specs sense tocar»
+    if not isinstance(specs, list):
+        e.append("«specs» ha de ser una llista d'entrades amb «patrons» i «spec»")
+        specs = []
+    for i, s in enumerate(specs, 1):
+        if not isinstance(s, dict) or not (_es_llista_de_textos(s.get("patrons")) and s["patrons"]):
+            e.append(f"l'entrada {i} de «specs» ha de tenir «patrons» (llista de textos)")
+            continue
+        spec = s.get("spec")
+        if not (isinstance(spec, str) and spec.strip("/") and not spec.startswith("/") and "\n" not in spec):
+            e.append(f"l'entrada {i} de «specs» ha de tenir «spec»: el camí del fitxer, relatiu a l'arrel del repo")
+
     docs = d.get("docs", {})
     if not isinstance(docs, dict):
         e.append("«docs» ha de ser un objecte")

@@ -4,7 +4,8 @@
    comprova sense excepcions: el que `ship` no podia llegir dins del sandbox, aquí ha de ser llegible i sense canvis.
 2. Checks manuals, confirmats un per un.
 3. Ensenya el `git diff --stat` contra la base, marca amb ⚠ els fitxers de la branca que formen part dels checks i
-   demana confirmació explícita [s/N], amb el no per defecte. Amb un no, no fa res.
+   demana confirmació explícita [s/N], amb el no per defecte. Amb un no, no fa res. Avisa també de les specs que la
+   branca no toca i que la clau `specs` de nucli.json lliga amb el codi que sí que toca (v0.1.7); no demana res.
 4. Executa contra HEAD tots els checks automàtics requerits, també els `fora_sandbox` pendents, i segella.
    Si algun falla, no puja res.
 5. Push de la branca i PR (o comentari al PR obert). Mai merge. Amb una branca d'issue (`issue/N-…` o
@@ -21,8 +22,9 @@ import sys
 from .comu import Plega, Repo, troba_repo
 from .config import issue_de_branca
 from .rebut import markdown, seccions
-from .ship import (arbre_head, ara, calcula_pla, canvis_pendents, desa_rebut, estat_del_rebut, executa_check,
-                   fitxers_del_diff, fitxers_dels_checks, llegeix_rebut, segella, sha_rebut, text_manual)
+from .ship import (AVIS_SPECS, arbre_head, ara, calcula_pla, canvis_pendents, desa_rebut, estat_del_rebut,
+                   executa_check, fitxers_del_diff, fitxers_dels_checks, linies_specs, llegeix_rebut, segella,
+                   sha_rebut, specs_sense_tocar, text_manual)
 
 
 def comprova_git_i_rebut(repo: Repo, cfg: dict, branca: str):
@@ -86,6 +88,10 @@ def ensenya_diff(repo: Repo, cfg: dict, pla, automatics: list) -> dict:
         print("Fitxers de la branca que formen part dels checks (s'executaran fora del sandbox; revisa'ls):")
         for cami, motiu in marcats.items():
             print(f"  ⚠ {cami} · {motiu}")
+    sense = specs_sense_tocar(cfg, camins)  # v0.1.7: només avisa, també al «Risc de fusió» del PR
+    if sense:
+        print(f"Specs sense tocar ({AVIS_SPECS}):")
+        print("\n".join(linies_specs(sense)))
     return marcats
 
 

@@ -19,7 +19,7 @@ from . import VERSIO
 from .comu import Plega, Repo, troba_repo
 from .config import CHECK_REVISIO_CONFIG
 from .patrons import algun, coincideix
-from .ship import PATRONS_CONFIG, branca_amb_rebut, llegeix_rebut, sha_rebut, ultima
+from .ship import AVIS_SPECS, PATRONS_CONFIG, branca_amb_rebut, llegeix_rebut, sha_rebut, specs_sense_tocar, ultima
 
 ORIGENS = {"finish": "per `nucli finish`", "ci": "per la CI"}
 
@@ -235,8 +235,15 @@ def risc_de_fusio(canvis: list, cfg: dict, requerits: list) -> str:
                f"- Esborrats ({len(esborrats)}): {_llista([codi(c) for c in esborrats])}" if esborrats
                else "- Esborrats: cap",
                f"- Renomenats ({len(renomenats)}): {_llista([f'{codi(c.vell)} → {codi(c.cami)}' for c in renomenats])}"
-               if renomenats else "- Renomenats: cap",
-               f"- Mida: {mida}"]
+               if renomenats else "- Renomenats: cap"]
+    if cfg.get("specs"):  # v0.1.7: sense la clau, la secció és la de la v0.1.6
+        sense = specs_sense_tocar(cfg, [c for canvi in canvis for c in canvi.camins()])
+        if sense:
+            detall = "; ".join(f"{codi(spec)}, amb codi a {_llista([codi(c) for c in camins])}" for spec, camins in sense)
+            linies.append(f"- Specs sense tocar ({len(sense)}): {detall}. Avís: {AVIS_SPECS}")
+        else:
+            linies.append("- Specs sense tocar: cap")
+    linies.append(f"- Mida: {mida}")
 
     tots = [c for canvi in canvis for c in canvi.camins()]
     carpetes = [codi(f"{d}/") for d in _ordena({c.split("/", 1)[0] for c in tots if "/" in c})]

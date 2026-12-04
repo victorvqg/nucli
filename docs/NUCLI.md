@@ -1,6 +1,6 @@
 # NUCLI.md — especificació i pla de la v0.1
 
-Última revisió: 2026-10-05 · Versió: **0.1.6** · Estat: **aprovat amb canvis (n478)**, correcció de seguretat de la v0.1.1 (n505), correccions de la v0.1.2 (n511), millores de la v0.1.3 (n607), tasques amb issues de GitHub de la v0.1.4 (n642) i seccions automàtiques del rebut del PR de la v0.1.6 (#2, n894). La v0.1 es construeix per fases (§8), amb un commit per fase.
+Última revisió: 2026-12-04 · Versió: **0.1.7** · Estat: **aprovat amb canvis (n478)**, correcció de seguretat de la v0.1.1 (n505), correccions de la v0.1.2 (n511), millores de la v0.1.3 (n607), tasques amb issues de GitHub de la v0.1.4 (n642), seccions automàtiques del rebut del PR de la v0.1.6 (#2, n894) i l'avís de les specs sense tocar de la v0.1.7 (control-horari#465, n3248). La v0.1 es construeix per fases (§8), amb un commit per fase.
 
 Canvis de la n478 respecte de l'esborrany:
 1. El forat dels worktrees afecta **qualsevol** worktree, també un `claude --worktree` interactiu. `nucli init` detecta les regles ancorades al checkout principal i proposa (sense aplicar-les) les versions que cobreixen `.claude/worktrees/**`, i que l'`allow` dels scripts relatius només valgui al checkout principal. Mentre no hi siguin, `init` ho avisa i `nucli agent` no arrenca (§5.1, §5.4, §7.1).
@@ -39,6 +39,11 @@ Canvis de la v0.1.6 (#2, n894, n897): el PR porta dues seccions automàtiques ab
 2. **«Risc de fusió»**: el veredicte («es pot desfer» o «difícil de desfer»), amb la clau nova opcional `risc` de `nucli.json`; els senyals (configuració, esborrats i renomenats, mida) i l'abast (carpetes de primer nivell i checks del segell) (§5.0, §5.2).
 3. **`nucli rebut markdown`** sense opcions continua idèntic; `--seccions` hi afegeix les dues seccions. **`nucli finish`** les posa sempre, també al comentari d'un PR obert (§5.2).
 4. Fora d'abast, per a més endavant: un fitxer declarat per l'agent o per tu (`.nucli/pr-*.json`), esquemes o Mermaid, una secció «Proves» i un diff curt.
+
+Canvis de la v0.1.7 (control-horari#465, n3248): perquè la spec de cada mòdul no es desfasi del codi.
+1. **Clau nova opcional `specs` de `nucli.json`**: el codi de cada mòdul i la seva spec (§5.0).
+2. Si la branca toca el codi d'un mòdul i no la seva spec, ho diuen **`nucli ship plan`** (també a `--json`), **`nucli finish`** abans de les preguntes i un senyal nou del **«Risc de fusió»** del PR (§5.2).
+3. **Només és un avís**: no demana cap check, no canvia el segell ni el veredicte i no atura res. Sense la clau, el text és el de la v0.1.6, i el `--json` porta `specs_sense_tocar` buida.
 
 «nucli» és el meu kernel personal perquè els agents de codi (Claude Code, Kimi, Codex) treballin igual i de forma fiable a tots els meus projectes. S'inspira en Crux de Jorge Carrera. Són tres coses: uns **docs** amb el mateix nom a cada repo, una **porta amb rebut** (no es puja res sense haver passat els checks que toquen, i ho demostra un rebut segellat contra el commit) i un **cicle** que fan tots els agents. El que canvia de projecte a projecte és a `nucli.json`, i el nucli només hi posa el mecanisme.
 
@@ -187,6 +192,11 @@ Va a git, a l'arrel del repo. `nucli init` en genera un de genèric (checks ende
   - Si algun fitxer de la branca hi coincideix (també la ruta vella d'un renomenat o d'un esborrat), el veredicte és «difícil de desfer», amb el motiu i els fitxers.
   - El motiu és un text d'una línia, de 200 caràcters com a màxim, i surt al PR escapat: es llegeix igual, però no hi fa cap format, enllaç ni menció.
   - Com les regles, surt del `nucli.json` del checkout principal: una branca no pot rebaixar el veredicte editant-lo. A la CI, el checkout principal és el de la CI: si el vols fiable, que la CI no faci servir el `nucli.json` de la branca (canviar-lo, a més, ja demana `revisio-config`).
+- **`specs`** (v0.1.7, opcional): el codi de cada mòdul i la seva spec. Una llista d'entrades `{"patrons": [...], "spec": "docs/spec/moduls/02-fitxatge.md"}`, amb els patrons de `regles` i el camí de la spec relatiu a l'arrel.
+  - Si algun fitxer de la branca coincideix amb els patrons d'una entrada (també la ruta vella d'un renomenat o d'un esborrat) i la branca no toca la seva spec, el nucli avisa: «si la branca canvia el comportament, actualitza la spec».
+  - Un fitxer pot ser de més d'una entrada: avisa de cada spec que falti, en l'ordre de `nucli.json`.
+  - Només és un avís (§5.2): no afegeix cap check i no canvia res del segell ni del veredicte. Que la spec digui el que fa el codi ho decideix qui revisa el PR.
+  - Surt del `nucli.json` del checkout principal, com les regles.
 - **Variables de les ordres**: `NUCLI_ARREL` (l'arrel del checkout principal, perquè el `.venv` no és al worktree), `NUCLI_WORKTREE` (l'arrel del worktree actual) i `NUCLI_PORT` (§5.3).
 
 ### 5.1 Docs: `nucli init [--dry-run] [--adopta rol=camí]…`
@@ -225,7 +235,8 @@ Va a git, a l'arrel del repo. `nucli init` en genera un de genèric (checks ende
 - Si el checkout principal no té `nucli.json`, plega i diu «primer executa `nucli init`».
 - Treu la llista de fitxers → regla que els toca → checks, i els checks requerits al final.
 - Els fitxers que no es poden llegir (v0.1.2) surten com a «no llegible (sandbox) → ni esborrat ni canvi: fora del pla». Si els commits de la branca (o l'índex) en canvien un, aquest canvi sí que compta, amb la nota «només compta el canvi dels commits»: git el sap sense llegir el fitxer.
-- **`--json`** (v0.1.4): el mateix pla per a una màquina (la CI), calculat amb les mateixes regles i sense cap altra sortida: `nucli` (la versió), `branca`, `base`, `merge_base`, `requerits`, `automatics` (`check`, `ordre`, `fora_sandbox`), `manuals` (`check`, `text`; també `revisio-config`), `fitxers` (`estat`, `cami`, `regles`, `checks`, `config`, `no_llegible`) i `no_llegibles` (els que queden fora del pla).
+- **Specs sense tocar** (v0.1.7): amb la clau `specs` (§5.0), després de la llista de fitxers, les specs que la branca no toca i el codi seu que sí que toca, amb ⚠. No canvia els checks requerits.
+- **`--json`** (v0.1.4): el mateix pla per a una màquina (la CI), calculat amb les mateixes regles i sense cap altra sortida: `nucli` (la versió), `branca`, `base`, `merge_base`, `requerits`, `automatics` (`check`, `ordre`, `fora_sandbox`), `manuals` (`check`, `text`; també `revisio-config`), `fitxers` (`estat`, `cami`, `regles`, `checks`, `config`, `no_llegible`), `no_llegibles` (els que queden fora del pla) i `specs_sense_tocar` (v0.1.7: `spec` i `fitxers`; buida sense la clau `specs`).
 - **Regla fixa del nucli, no configurable**: si el diff toca `nucli.json`, `.claude/**`, `.mcp.json`, `.worktreeinclude`, `.gitignore`, `githooks/**`, `.github/workflows/**` o `.github/actions/**`, s'hi afegeix el check manual `revisio-config` («canvi de configuració o de seguretat: revisió humana»). Principi (e). Els workflows i les accions de GitHub (v0.1.3) guarden i fan servir secrets: són configuració de seguretat. Només compten els de l'arrel, que és on GitHub els llegeix.
 
 **`nucli ship run <check>`**
@@ -256,7 +267,7 @@ Va a git, a l'arrel del repo. `nucli init` en genera un de genèric (checks ende
 - **Sense opcions, el bloc és exactament el de la v0.1.4** (llevat del número de versió del peu). Així una CI fixada a una versió no canvia quan l'actualitza.
 - **`--seccions`** (v0.1.6) hi afegeix, abans del bloc, «Resum» i «Risc de fusió». Es calculen amb el diff dels commits de la branca contra el merge-base amb la base (`git diff --name-status` i `--numstat`, amb `-M`, `-z`, `--no-ext-diff` i `--no-textconv`: git no executa cap programa de la configuració), el segell i `nucli.json`. Necessiten la història de la base: a la CI, un fetch de la branca base, com `ship plan`.
   - **Resum**: «N fitxers · +X -Y · A … · M … · D … · R …» i l'arbre de fitxers en un bloc de codi: a cada nivell, primer les carpetes i després els fitxers, amb l'estat i les línies (`binari`, si ho és); un renomenat surt al lloc nou amb «(era camí-vell)». Amb més de 60 fitxers, en surten 60 i diu quants en falten.
-  - **Risc de fusió**: el veredicte, amb `risc` (§5.0). Sense cap regla, o si cap no hi coincideix, «**Es pot desfer** amb un revert del PR», i diu per què. Després, els **senyals**, que informen però no canvien el veredicte: els fitxers de configuració o de seguretat (els de `revisio-config`), els esborrats i els renomenats («vell → nou»), i la mida. I l'**abast**: les carpetes de primer nivell que toca (i l'arrel) i els checks que demana el segell.
+  - **Risc de fusió**: el veredicte, amb `risc` (§5.0). Sense cap regla, o si cap no hi coincideix, «**Es pot desfer** amb un revert del PR», i diu per què. Després, els **senyals**, que informen però no canvien el veredicte: els fitxers de configuració o de seguretat (els de `revisio-config`), els esborrats i els renomenats («vell → nou»), les specs sense tocar (v0.1.7, només amb la clau `specs`) i la mida. I l'**abast**: les carpetes de primer nivell que toca (i l'arrel) i els checks que demana el segell.
   - Els noms de fitxer són de la branca: a l'arbre van dins d'un bloc de codi amb una tanca més llarga que qualsevol seqüència de cometes que portin, i a la resta, en codi en línia. Els caràcters de control i de direcció del text s'hi escriuen escapats (`\n`, `\u202e`…). Cap nom no pot afegir enllaços, mencions ni HTML al PR. Cap contingut dels fitxers no hi surt.
 
 **`nucli finish`** (l'executes sempre tu, en un terminal, és a dir, fora del sandbox). Va per passos, i al primer refús s'atura **sense executar ni pujar res**, amb el motiu i l'ordre que ho arregla:
@@ -270,6 +281,7 @@ Va a git, a l'arrel del repo. `nucli init` en genera un de genèric (checks ende
 3. **Abans d'executar res fora del sandbox** (v0.1.1):
    - ensenya el `git diff --stat` de la branca contra la base (el merge-base amb `origin/<branca_base>`);
    - marca amb ⚠ els fitxers de la branca que formen part dels checks: els scripts que criden les ordres de `nucli.json` (`bash scripts/check.sh` → `scripts/check.sh`), el que hi ha a les carpetes que fan servir (`cd scraper && … -s tests` → `scraper/tests/`) i els tests (`test_*.py`, `*_test.py`, `conftest.py`, `tests/`…);
+   - avisa, amb ⚠, de les specs sense tocar (v0.1.7, clau `specs`, §5.0). No pregunta res: el mateix avís surt al «Risc de fusió» del PR;
    - demana confirmació explícita: «Executo fora del sandbox, amb el codi d'aquesta branca: lint, test, smoke (encara no s'ha executat). Has llegit el diff? [s/N]». El no és per defecte: amb un no, una resposta buida o sense terminal, **no fa res** (ni executa, ni segella, ni puja, ni toca el rebut).
 
    Si no hi ha cap check automàtic requerit (una branca només de docs), no s'executa res de la branca i no cal confirmació.

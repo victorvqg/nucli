@@ -43,7 +43,7 @@ V014 = (
 @pytest.mark.parametrize("origen, per", [("finish", "per `nucli finish`"), ("ci", "per la CI")])
 def test_el_bloc_sense_opcions_es_el_de_la_v014(origen, per):
     assert markdown(REBUT_FIX, origen) == V014.format(per=per, versio=VERSIO)
-    assert VERSIO == "0.1.6"
+    assert VERSIO == "0.1.7"
 
 
 # ---------- el diff de la branca ----------
